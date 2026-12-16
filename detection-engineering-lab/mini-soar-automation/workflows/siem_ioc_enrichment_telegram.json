@@ -1,0 +1,131 @@
+{
+  "name": "Mini-SOAR: SIEM Webhook -> IOC Enrichment (VT + AbuseIPDB) -> Telegram Alert",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "siem-alert",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "node-webhook-siem",
+      "name": "SIEM Alert Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body || $input.first().json;\nconst rawText = JSON.stringify(body);\nconst ipRegex = /\\b(?:(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)\\.){3}(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)\\b/g;\nconst sha256Regex = /\\b[a-fA-F0-9]{64}\\b/g;\nconst isPrivate = (ip) => /^(10\\.|127\\.|0\\.|192\\.168\\.|169\\.254\\.|172\\.(1[6-9]|2\\d|3[01])\\.)/.test(ip);\nconst publicIps = [...new Set((rawText.match(ipRegex) || []).filter(ip => !isPrivate(ip)))];\nconst hashes = [...new Set(rawText.match(sha256Regex) || [])];\nreturn [{\n  json: {\n    incident_id: body.incident_id || 'INC-UNKNOWN',\n    rule_name: body.rule_name || 'Unknown Rule',\n    severity: body.severity || 'Medium',\n    host: body.host || 'unknown-host',\n    description: body.description || '',\n    primary_ip: publicIps[0] || '',\n    public_ips: publicIps,\n    hashes: hashes\n  }\n}];"
+      },
+      "id": "node-extract-ioc",
+      "name": "Extract Public IOCs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "url": "=https://www.virustotal.com/api/v3/ip_addresses/{{ $json.primary_ip }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "x-apikey", "value": "={{ $env.VT_API_KEY }}" }
+          ]
+        },
+        "options": { "ignoreResponseCode": true }
+      },
+      "id": "node-vt-lookup",
+      "name": "VirusTotal v3 Lookup",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [700, 200]
+    },
+    {
+      "parameters": {
+        "url": "https://api.abuseipdb.com/api/v2/check",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            { "name": "ipAddress", "value": "={{ $json.primary_ip }}" },
+            { "name": "maxAgeInDays", "value": "90" }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Key", "value": "={{ $env.ABUSEIPDB_API_KEY }}" },
+            { "name": "Accept", "value": "application/json" }
+          ]
+        },
+        "options": { "ignoreResponseCode": true }
+      },
+      "id": "node-abuseipdb-lookup",
+      "name": "AbuseIPDB Lookup",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [700, 400]
+    },
+    {
+      "parameters": {
+        "jsCode": "const ctx = $('Extract Public IOCs').first().json;\nconst vt = $('VirusTotal v3 Lookup').first().json?.data?.attributes?.last_analysis_stats || {};\nconst abuse = $('AbuseIPDB Lookup').first().json?.data || {};\nconst vtMal = Number(vt.malicious || 0);\nconst abuseScore = Number(abuse.abuseConfidenceScore || 0);\nconst riskScore = Math.min(100, vtMal * 12 + Math.round(abuseScore * 0.6));\nconst verdict = riskScore >= 75 ? 'CRITICAL - BLOCK IMMEDIATELY' : (riskScore >= 50 ? 'HIGH - INVESTIGATE & BLOCK' : 'LOW - MONITOR');\nconst msg = [\n  `[SOC MINI-SOAR ALERT] ${ctx.incident_id}`,\n  `Rule: ${ctx.rule_name} (${ctx.severity})`,\n  `Host: ${ctx.host}`,\n  `IOC IP: ${ctx.primary_ip || 'N/A'}`,\n  `VirusTotal: ${vtMal} malicious engines`,\n  `AbuseIPDB: ${abuseScore}% confidence (${abuse.countryCode || 'N/A'})`,\n  `Risk Score: ${riskScore}/100 -> ${verdict}`,\n  `Action: Block ${ctx.primary_ip} on perimeter FW/WAF & triage host ${ctx.host}.`\n].join('\\n');\nreturn [{ json: { ...ctx, vt_malicious: vtMal, abuse_score: abuseScore, risk_score: riskScore, verdict, telegram_message: msg } }];"
+      },
+      "id": "node-score-aggregate",
+      "name": "Aggregate Risk Score",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [980, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{ $json.risk_score }}",
+              "operation": "largerEqual",
+              "value2": 50
+            }
+          ]
+        }
+      },
+      "id": "node-threshold-if",
+      "name": "Risk Score >= 50?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [1220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.telegram.org/bot{{ $env.TELEGRAM_BOT_TOKEN }}/sendMessage",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            { "name": "chat_id", "value": "={{ $env.TELEGRAM_CHAT_ID }}" },
+            { "name": "text", "value": "={{ $json.telegram_message }}" }
+          ]
+        }
+      },
+      "id": "node-telegram-send",
+      "name": "Send Telegram SOC Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1480, 220]
+    }
+  ],
+  "connections": {
+    "SIEM Alert Webhook": { "main": [[{ "node": "Extract Public IOCs", "type": "main", "index": 0 }]] },
+    "Extract Public IOCs": {
+      "main": [[
+        { "node": "VirusTotal v3 Lookup", "type": "main", "index": 0 },
+        { "node": "AbuseIPDB Lookup", "type": "main", "index": 0 }
+      ]]
+    },
+    "VirusTotal v3 Lookup": { "main": [[{ "node": "Aggregate Risk Score", "type": "main", "index": 0 }]] },
+    "AbuseIPDB Lookup": { "main": [[{ "node": "Aggregate Risk Score", "type": "main", "index": 0 }]] },
+    "Aggregate Risk Score": { "main": [[{ "node": "Risk Score >= 50?", "type": "main", "index": 0 }]] },
+    "Risk Score >= 50?": { "main": [[{ "node": "Send Telegram SOC Alert", "type": "main", "index": 0 }], []] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" }
+}

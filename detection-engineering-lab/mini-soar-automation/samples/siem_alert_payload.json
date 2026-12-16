@@ -1,0 +1,8 @@
+{
+  "incident_id": "INC-2026-9001",
+  "rule_name": "IIS_NemesIIS_PreAuth_RCE_And_C2_Callback",
+  "severity": "Critical",
+  "host": "web-iis-01 (10.0.20.30)",
+  "src_ip": "198.51.100.77",
+  "description": "Detected NemesIIS (CVE-2026-142748) attempt from 198.51.100.77 followed by outbound beacon to evil-c2-stage.xyz and payload hash 44d88612fea8a8f36de82e1278abb02f44d88612fea8a8f36de82e1278abb02f"
+}
