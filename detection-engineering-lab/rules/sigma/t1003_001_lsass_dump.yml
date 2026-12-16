@@ -1,0 +1,37 @@
+title: LSASS Memory Access for Credential Dumping
+id: 7a1f3c20-4b91-4e6a-9c01-100300100002
+status: test
+description: Detects suspicious processes opening a handle to lsass.exe with high-privilege access masks (0x1010, 0x1410, 0x1438, 0x1fffff) indicative of Mimikatz, ProcDump, or comsvcs.dll MiniDump (Sysmon Event ID 10).
+author: SOC Blue Team Portfolio
+date: 2026-12-16
+references:
+  - https://attack.mitre.org/techniques/T1003/001/
+logsource:
+  category: process_access
+  product: windows
+detection:
+  selection:
+    TargetImage|endswith: '\lsass.exe'
+    GrantedAccess|contains:
+      - '0x1010'
+      - '0x1410'
+      - '0x1438'
+      - '0x143a'
+      - '0x1fffff'
+  filter_av_edr:
+    SourceImage|endswith:
+      - '\MsMpEng.exe'
+      - '\cyserver.exe'
+      - '\csrss.exe'
+      - '\wininit.exe'
+      - '\services.exe'
+      - '\svchost.exe'
+      - '\Taskmgr.exe'
+  condition: selection and not filter_av_edr
+falsepositives:
+  - Antivirus / EDR engines (Windows Defender, Cortex XDR) and Windows core services
+  - Administrators using Task Manager or Process Explorer during approved troubleshooting
+level: critical
+tags:
+  - attack.credential_access
+  - attack.t1003.001

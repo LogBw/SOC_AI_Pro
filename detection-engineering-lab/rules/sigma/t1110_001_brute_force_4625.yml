@@ -1,0 +1,32 @@
+title: Brute Force Authentication Attempt (Windows Logon Failure Burst)
+id: 7a1f3c20-4b91-4e6a-9c01-111000100005
+status: test
+description: Detects failed remote logon attempts (Event ID 4625, LogonType 3 or 10) with bad password status codes (0xC000006A / 0xC000006D) used in password spraying or brute-force attacks.
+author: SOC Blue Team Portfolio
+date: 2026-12-16
+references:
+  - https://attack.mitre.org/techniques/T1110/001/
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4625
+    LogonType:
+      - '3'
+      - '10'
+    SubStatus:
+      - '0xc000006a'
+      - '0xc000006d'
+  filter_vulnerability_scanner:
+    IpAddress:
+      - '10.0.50.20'
+      - '127.0.0.1'
+  condition: selection and not filter_vulnerability_scanner
+falsepositives:
+  - Authorized vulnerability scanners or monitoring agents with expired credentials
+  - Users with cached outdated passwords on mapped network drives
+level: medium
+tags:
+  - attack.credential_access
+  - attack.t1110.001

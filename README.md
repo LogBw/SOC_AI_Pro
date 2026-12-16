@@ -16,7 +16,7 @@ A curated portfolio of hands-on **Blue Team**, **SOC Automation**, **Detection E
 | # | Project | Focus Area | Tech Stack | Status |
 |---|---|---|---|---|
 | **1** | **[SOC Read-Only Auto-Tracer](./soc-readonly-tracer/)** | Automated SIEM/SOAR Triage & Deep Lineage Tracing | Python (stdlib), MaxPatrol PDQL, VirusTotal v3, Falco/K8s, NemesIIS (`CVE-2026-142748`) | **Completed** |
-| **2** | **Home Lab Detection Engineering** *(coming soon)* | Threat Simulation, Sigma/SPL/KQL Rules & FP Tuning | Sysmon, Splunk / Elastic, Atomic Red Team, Sigma, MITRE ATT&CK | In Progress |
+| **2** | **[Home Lab Detection Engineering](./detection-engineering-lab/)** | Threat Simulation, Sigma/SPL/KQL/PDQL Rules & FP Tuning | Sysmon, Splunk, Elastic, MaxPatrol 10, Atomic Red Team, Sigma, MITRE ATT&CK | **Completed** |
 | **3** | **Mini SOAR Automation** *(coming soon)* | Alert Enrichment & Automated SOC Notification Pipeline | Docker, n8n / Shuffle SOAR, VirusTotal, AbuseIPDB, Telegram/Slack | Planned |
 | **4** | **SOC Case Investigation Write-ups** *(coming soon)* | End-to-End IR Reports (Timeline ➔ Root Cause ➔ IOC ➔ MITRE) | Windows/Linux Forensics, IIS/Web Attacks, PCAP, Malware Triage | Planned |
 

@@ -1,0 +1,39 @@
+title: Suspicious Scheduled Task Creation for Persistence
+id: 7a1f3c20-4b91-4e6a-9c01-105300500003
+status: test
+description: Detects creation of Windows Scheduled Tasks invoking scripting engines or payloads from writable/staging directories (Temp, Public, ProgramData) via schtasks.exe or Security Event ID 4698.
+author: SOC Blue Team Portfolio
+date: 2026-12-16
+references:
+  - https://attack.mitre.org/techniques/T1053/005/
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_cmd:
+    Image|endswith: '\schtasks.exe'
+    CommandLine|contains: '/create'
+  selection_susp_payload:
+    CommandLine|contains:
+      - 'powershell'
+      - 'pwsh'
+      - 'cmd.exe /c'
+      - 'mshta'
+      - 'wscript'
+      - 'cscript'
+      - 'C:\Users\Public\'
+      - '\AppData\Local\Temp\'
+      - 'C:\ProgramData\'
+  filter_legit_updater:
+    CommandLine|contains:
+      - 'MicrosoftEdgeUpdate'
+      - 'GoogleUpdateTaskMachine'
+      - 'OneDrive Standalone Update'
+  condition: selection_cmd and selection_susp_payload and not filter_legit_updater
+falsepositives:
+  - Software updaters or custom IT deployment scripts creating scheduled maintenance tasks
+level: high
+tags:
+  - attack.persistence
+  - attack.execution
+  - attack.t1053.005

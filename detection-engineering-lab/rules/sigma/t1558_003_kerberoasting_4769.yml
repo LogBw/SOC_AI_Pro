@@ -1,0 +1,29 @@
+title: Kerberoasting Activity via RC4 TGS Ticket Request
+id: 7a1f3c20-4b91-4e6a-9c01-155800300004
+status: test
+description: Detects potential Kerberoasting by identifying Kerberos TGS requests (Event ID 4769) using weak RC4 encryption (0x17) targeting non-machine service accounts.
+author: SOC Blue Team Portfolio
+date: 2026-12-16
+references:
+  - https://attack.mitre.org/techniques/T1558/003/
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4769
+    TicketEncryptionType: '0x17'
+    Status: '0x0'
+  filter_machine_and_krbtgt:
+    ServiceName|endswith: '$'
+  filter_krbtgt:
+    ServiceName: 'krbtgt'
+  filter_known_legacy_svc:
+    TargetUserName|endswith: '$'
+  condition: selection and not filter_machine_and_krbtgt and not filter_krbtgt and not filter_known_legacy_svc
+falsepositives:
+  - Legacy applications or SQL/IIS service accounts that have not yet migrated to AES-256 Kerberos encryption
+level: high
+tags:
+  - attack.credential_access
+  - attack.t1558.003

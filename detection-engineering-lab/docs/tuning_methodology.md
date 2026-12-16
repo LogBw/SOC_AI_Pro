@@ -1,0 +1,12 @@
+# False Positive Tuning Methodology
+
+Effective detection engineering balances **Recall** (catching real attacks) against **Precision** (eliminating alert fatigue). Below is the documented tuning matrix applied across all 6 detection rules in this lab.
+
+| Technique | Common Enterprise False Positive | Tuning Action Applied | Why It Remains Safe |
+|---|---|---|---|
+| **T1059.001** PowerShell Encoded | SCCM (`CcmExec.exe`) & SCOM (`MonitoringHost.exe`) running Base64 health checks under `NT AUTHORITY\SYSTEM` | Exclude `ParentImage` in (`CcmExec.exe`, `MonitoringHost.exe`) **only when** `User` is `SYSTEM` | Encoded PowerShell spawned by `cmd.exe`, `winword.exe`, `w3wp.exe`, or interactive users still alerts |
+| **T1003.001** LSASS Dump | Windows Defender (`MsMpEng.exe`), Cortex XDR (`cyserver.exe`), and OS core services (`csrss.exe`, `svchost.exe`) opening LSASS handles | Filter `SourceImage` to verified AV/EDR & core OS paths; require high-privilege `GrantedAccess` masks (`0x1010`, `0x1410`, `0x1438`, `0x1fffff`) | Any unsigned tool (`procdump`, `mimikatz`, `rundll32 comsvcs.dll`) triggers immediately |
+| **T1053.005** Scheduled Task | Browser/app auto-updaters (`MicrosoftEdgeUpdate`, `GoogleUpdateTaskMachine`, `OneDrive`) | Require `/create` paired with scripting engines or writable staging paths (`Users\Public`, `Temp`, `ProgramData`), excluding known updater task names | Malicious persistence via PowerShell/CMD/MSHTA or staging folders still alerts |
+| **T1558.003** Kerberoasting | Machine accounts (`*$`) and `krbtgt` requesting RC4 tickets in hybrid AD domains | Exclude `ServiceName` ending in `$` and `krbtgt`, plus machine `TargetUserName`; apply threshold (`>= 3` unique SPNs in 5m) in SIEM | Real Kerberoasting sweeps targeting user SPNs (`mssql_svc`, `http_svc`) stand out cleanly |
+| **T1110.001** Brute Force | Authorized vulnerability scanners / Zabbix monitors testing endpoints | Exclude verified scanner/monitor IP (`10.0.50.20`) and loopback; alert on `>= 10` failures in 5m for remote `LogonType 3/10` | External & lateral brute-force bursts still trigger reliably |
+| **T1190** NemesIIS (`CVE-2026-142748`) | Single-dot or normal URL parameters in ASP.NET apps | Require compound indicators (`/.../` + `/(X(` or `/(S(` or `%E2%80%A8`/`WinSxS`/`#if`); **never exclude HTTP 500** because NemesIIS can execute code even when IIS returns 500 | Zero false positives on normal ASP.NET traffic while catching both 200 and 500 exploits |

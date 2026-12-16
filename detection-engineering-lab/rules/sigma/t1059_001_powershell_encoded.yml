@@ -1,0 +1,45 @@
+title: Suspicious PowerShell Encoded Command Execution
+id: 7a1f3c20-4b91-4e6a-9c01-105900100001
+status: test
+description: Detects PowerShell execution with Base64-encoded commands and hidden/bypass flags commonly used in initial access and post-exploitation (Atomic Red Team T1059.001).
+author: SOC Blue Team Portfolio
+date: 2026-12-16
+references:
+  - https://attack.mitre.org/techniques/T1059/001/
+  - https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1059.001/T1059.001.md
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_img:
+    Image|endswith:
+      - '\powershell.exe'
+      - '\pwsh.exe'
+  selection_enc:
+    CommandLine|contains:
+      - ' -enc '
+      - ' -e '
+      - ' -EncodedCommand '
+      - ' -ec '
+  selection_evasion:
+    CommandLine|contains:
+      - '-NoP'
+      - '-NonI'
+      - '-W Hidden'
+      - '-WindowStyle Hidden'
+      - 'Bypass'
+      - 'FromBase64String'
+      - 'IEX'
+  filter_legit_mgmt:
+    ParentImage|endswith:
+      - '\CcmExec.exe'
+      - '\MonitoringHost.exe'
+    User|startswith:
+      - 'NT AUTHORITY\SYSTEM'
+  condition: selection_img and selection_enc and selection_evasion and not filter_legit_mgmt
+falsepositives:
+  - Legitimate SCCM / SCOM / Intune management scripts running encoded health checks under SYSTEM
+level: high
+tags:
+  - attack.execution
+  - attack.t1059.001

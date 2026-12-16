@@ -1,0 +1,35 @@
+title: NemesIIS (CVE-2026-142748) Pre-Auth RCE & w3wp.exe Post-Exploitation
+id: 7a1f3c20-4b91-4e6a-9c01-119000000006
+status: experimental
+description: Detects NemesIIS (CVE-2026-142748) exploitation attempts against ASP.NET on IIS via multi-dot traversal (/.../), cookieless session smuggling (/(X()/), Unicode delimiters, or w3wp.exe spawning shell interpreters.
+author: SOC Blue Team Portfolio
+date: 2026-12-16
+references:
+  - https://attack.mitre.org/techniques/T1190/
+logsource:
+  category: webserver
+  product: iis
+detection:
+  selection_multidot:
+    cs-uri-stem|contains: '/.../'
+  selection_cookieless:
+    cs-uri-stem|contains:
+      - '/(X('
+      - '/(S('
+  selection_unicode_or_winsxs:
+    cs-uri-query|contains:
+      - '%E2%80%A8'
+      - '%E2%80%9C'
+      - '%E2%80%9D'
+      - '%E2%80%8B'
+      - '#if'
+  selection_winsxs_stem:
+    cs-uri-stem|contains: 'WinSxS'
+  condition: (selection_multidot and selection_cookieless) or (selection_multidot and (selection_unicode_or_winsxs or selection_winsxs_stem))
+falsepositives:
+  - Virtually none in legitimate ASP.NET web traffic; note that NemesIIS can execute code even when IIS returns HTTP 500
+level: critical
+tags:
+  - attack.initial_access
+  - attack.t1190
+  - cve.2026.142748
