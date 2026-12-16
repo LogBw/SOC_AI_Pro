@@ -1,0 +1,31 @@
+{
+  "_note": "SỬA các path cho khớp API SOAR của bạn. Chỉ khai báo API ĐỌC. PUT/PATCH/DELETE sẽ bị từ chối. POST chỉ dùng cho API tìm kiếm và phải có readonly_search=true.",
+  "operations": {
+    "list_cases": {
+      "method": "GET",
+      "path": "/api/cases",
+      "query": ["status", "severity", "from", "to", "limit", "offset"],
+      "description": "Danh sách case"
+    },
+    "get_case": {
+      "method": "GET",
+      "path": "/api/cases/{case_id}",
+      "description": "Chi tiết case"
+    },
+    "case_alerts": {
+      "method": "GET",
+      "path": "/api/cases/{case_id}/alerts",
+      "description": "Alert gắn với case"
+    },
+    "case_artifacts": {
+      "method": "GET",
+      "path": "/api/cases/{case_id}/artifacts",
+      "description": "IOC/artifact của case"
+    },
+    "case_timeline": {
+      "method": "GET",
+      "path": "/api/cases/{case_id}/timeline",
+      "description": "Lịch sử xử lý / comment (chỉ đọc)"
+    }
+  }
+}

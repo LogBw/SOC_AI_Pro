@@ -1,0 +1,23 @@
+{
+  "note": "Example infrastructure IP whitelist & role classification. Replace with your own lab/enterprise IPs.",
+  "ignored_ips": [
+    "10.0.100.10",
+    "10.0.100.11",
+    "10.0.200.20"
+  ],
+  "ignored_incident_patterns": [
+    "xdr_heartbeat"
+  ],
+  "known_roles": {
+    "backup_servers": [
+      "10.0.50.10"
+    ],
+    "monitoring_servers": [
+      "10.0.50.20"
+    ],
+    "jump_servers": [
+      "10.0.10.23",
+      "10.0.10.24"
+    ]
+  }
+}
