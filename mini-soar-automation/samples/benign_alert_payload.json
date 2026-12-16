@@ -1,0 +1,8 @@
+{
+  "incident_id": "INC-2026-9002",
+  "rule_name": "Outbound_HTTPS_Connection",
+  "severity": "Low",
+  "host": "app-web-01 (10.0.20.15)",
+  "dst_ip": "203.0.113.10",
+  "description": "Routine update check from 10.0.20.15 to CDN 203.0.113.10 (microsoft.com)"
+}
