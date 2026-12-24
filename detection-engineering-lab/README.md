@@ -15,14 +15,17 @@ A curated portfolio of hands-on **Blue Team**, **SOC Automation**, **Detection E
 
 | # | Project | Focus Area | Tech Stack | Status |
 |---|---|---|---|---|
-| **1** | **[SOC Read-Only Auto-Tracer](./soc-readonly-tracer/)** | Automated SIEM/SOAR Triage & Deep Lineage Tracing | Python (stdlib), MaxPatrol PDQL, VirusTotal v3, Falco/K8s, NemesIIS (`CVE-2026-142748`) | **Completed** |
-| **2** | **[Home Lab Detection Engineering](./detection-engineering-lab/)** | Threat Simulation, Sigma/SPL/KQL/PDQL Rules & FP Tuning | Sysmon, Splunk, Elastic, MaxPatrol 10, Atomic Red Team, Sigma, MITRE ATT&CK | **Completed** |
-| **3** | **[Mini SOAR Automation](./mini-soar-automation/)** | Alert Enrichment & Automated SOC Notification Pipeline | Docker, n8n, Python, VirusTotal v3, AbuseIPDB v2, Telegram | **Completed** |
-| **4** | **SOC Case Investigation Write-ups** *(coming soon)* | End-to-End IR Reports (Timeline ➔ Root Cause ➔ IOC ➔ MITRE) | Windows/Linux Forensics, IIS/Web Attacks, PCAP, Malware Triage | In Progress |
+| **1** | **[SOC Read-Only Auto-Tracer](../soc-readonly-tracer/)** | Automated SIEM/SOAR Triage & Deep Lineage Tracing | Python (stdlib), MaxPatrol PDQL, VirusTotal v3, Falco/K8s, NemesIIS (`CVE-2026-142748`) | **Completed** |
+| **2** | **[Home Lab Detection Engineering](./)** | Threat Simulation, Sigma/SPL/KQL/PDQL Rules & FP Tuning | Sysmon, Splunk, Elastic, MaxPatrol 10, Atomic Red Team, Sigma, MITRE ATT&CK | **Completed** |
+| **3** | **[Mini SOAR Automation](../mini-soar-automation/)** | Alert Enrichment & Automated SOC Notification Pipeline | Docker, n8n, Python, VirusTotal v3, AbuseIPDB v2, Telegram | **Completed** |
+| **4** | **[SOC Case Investigation Write-ups](../soc-case-writeups/)** | End-to-End IR Reports (Timeline ➔ Root Cause ➔ IOC ➔ MITRE) | IIS/NemesIIS, Phishing/LSASS, Linux Jump Attribution, Kerberoasting, K8s/Falco | **Completed** |
+| **5** | **[AI-SOC Pro · Fast Trace 0.6](./soc-triage/)** | Process, login and firewall triage with draft tickets | Python, unittest, synthetic events | **81 tests passed** |
+
+[Run the offline demo](./soc-triage/#try-it-in-one-minute) to investigate three alerts and see which evidence still needs verification.
 
 ---
 
-## Featured Project: [1. SOC Read-Only Auto-Tracer](./soc-readonly-tracer/README.md)
+## Featured Project: [1. SOC Read-Only Auto-Tracer](../soc-readonly-tracer/README.md)
 
 An automated, **strictly read-only** SOC triage engine built in zero-dependency Python:
 - **2-Layer Read-Only Guard:** Combines RBAC read-only credentials with code-level endpoint & HTTP method allowlists (`ReadOnlyViolation` blocks all writes/closes/mutations).
