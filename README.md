@@ -19,6 +19,9 @@ A curated portfolio of hands-on **Blue Team**, **SOC Automation**, **Detection E
 | **2** | **[Home Lab Detection Engineering](./detection-engineering-lab/)** | Threat Simulation, Sigma/SPL/KQL/PDQL Rules & FP Tuning | Sysmon, Splunk, Elastic, MaxPatrol 10, Atomic Red Team, Sigma, MITRE ATT&CK | **Completed** |
 | **3** | **[Mini SOAR Automation](./mini-soar-automation/)** | Alert Enrichment & Automated SOC Notification Pipeline | Docker, n8n, Python, VirusTotal v3, AbuseIPDB v2, Telegram | **Completed** |
 | **4** | **[SOC Case Investigation Write-ups](./soc-case-writeups/)** | End-to-End IR Reports (Timeline ➔ Root Cause ➔ IOC ➔ MITRE) | IIS/NemesIIS, Phishing/LSASS, Linux Jump Attribution, Kerberoasting, K8s/Falco | **Completed** |
+| **5** | **[AI-SOC Pro · Fast Trace 0.6](./detection-engineering-lab/soc-triage/)** | Process, login and firewall triage with draft tickets | Python, unittest, synthetic events | **81 tests passed** |
+
+[Run the offline demo](./detection-engineering-lab/soc-triage/#try-it-in-one-minute) to investigate three alerts and see which evidence still needs verification.
 
 ---
 
