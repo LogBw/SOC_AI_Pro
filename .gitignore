@@ -1,0 +1,14 @@
+.env
+*.env
+*.sqlite3
+*.db
+*.zip
+*.log
+__pycache__/
+*.pyc
+.pytest_cache/
+reports/
+connectors.json
+shared_accounts.json
+assets.json
+local_ti.json

@@ -1,0 +1,58 @@
+{
+  "_note": "Đổi tên thành connectors.json và chỉnh URL/endpoint cho khớp hệ thống nội bộ. Chỉ cho phép GET hoặc POST có readonly_search=true. Token đặt trong ai-soc/.env theo prefix SOURCE_BASE_URL / SOURCE_AUTH_VALUE.",
+  "edr": {
+    "auth_header": "Authorization",
+    "operations": {
+      "host_info": {
+        "method": "GET",
+        "path": "/api/v1/endpoints",
+        "query": ["host"]
+      },
+      "file_hash": {
+        "method": "GET",
+        "path": "/api/v1/files/{sha256}",
+        "query": []
+      }
+    }
+  },
+  "pam": {
+    "auth_header": "Authorization",
+    "operations": {
+      "session_by_ip": {
+        "method": "GET",
+        "path": "/api/v1/sessions",
+        "query": ["ip", "limit"]
+      }
+    }
+  },
+  "vpn": {
+    "auth_header": "Authorization",
+    "operations": {
+      "vpn_session": {
+        "method": "GET",
+        "path": "/api/v1/vpn/sessions",
+        "query": ["ip"]
+      }
+    }
+  },
+  "cmdb": {
+    "auth_header": "Authorization",
+    "operations": {
+      "asset_owner": {
+        "method": "GET",
+        "path": "/api/v1/assets/{host}",
+        "query": []
+      }
+    }
+  },
+  "gitlab": {
+    "auth_header": "PRIVATE-TOKEN",
+    "operations": {
+      "pipeline_by_host": {
+        "method": "GET",
+        "path": "/api/v4/projects/pipelines",
+        "query": ["host", "per_page"]
+      }
+    }
+  }
+}
