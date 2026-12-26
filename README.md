@@ -20,8 +20,25 @@ A curated portfolio of hands-on **Blue Team**, **SOC Automation**, **Detection E
 | **3** | **[Mini SOAR Automation](./mini-soar-automation/)** | Alert Enrichment & Automated SOC Notification Pipeline | Docker, n8n, Python, VirusTotal v3, AbuseIPDB v2, Telegram | **Completed** |
 | **4** | **[SOC Case Investigation Write-ups](./soc-case-writeups/)** | End-to-End IR Reports (Timeline ➔ Root Cause ➔ IOC ➔ MITRE) | IIS/NemesIIS, Phishing/LSASS, Linux Jump Attribution, Kerberoasting, K8s/Falco | **Completed** |
 | **5** | **[AI-SOC Pro · Fast Trace 0.6](./detection-engineering-lab/soc-triage/)** | Process, login and firewall triage with draft tickets | Python, unittest, synthetic events | **81 tests passed** |
+| **6** | **[AI-SOC Pro v1.0.1 · Tier 3 Investigation & Hunting](./ai-soc-v101/)** | Adaptive Lineage, OPSEC-Safe TI, Payload Forensics, Proactive Hunting & Manual IR Planning | Python 3.10+ (stdlib), MaxPatrol PDQL, MITRE ATT&CK, VT/MISP Read-Only, SQLite Case Memory | **151 tests passed** |
 
 [Run the offline demo](./detection-engineering-lab/soc-triage/#try-it-in-one-minute) to investigate three alerts and see which evidence still needs verification.
+
+---
+
+## Featured Update: [AI-SOC Pro v1.0.1 · Tier 3 Investigation & Hunting (`./ai-soc-v101/`)](./ai-soc-v101/)
+
+- **Adaptive Read-Only SIEM Triage (`trace_fast.py`, `adaptive.py`, `investigation.py`):** Bounded query budget, multi-platform classification (`Windows`, `Linux`, `Cloud`, `Network`), `Child ➔ Parent ➔ Grandparent` lineage recovery, anti-PID-reuse filtering, `Zone.Identifier` / `auditd` file tracking, and UTC+7 timeline reconstruction.
+- **OPSEC-Safe Payload Forensics & TI (`forensics_ti.py`):** Offline PowerShell `-enc` / shell Base64 decoding, MITRE ATT&CK behavioral mapping, and global-IP filtering so private IPs, internal domains, and whitelisted assets are never leaked to external TI feeds.
+- **Cross-Source Read-Only Connectors (`connectors_ro.py`):** Whitelist-enforced REST connector framework (blocks `PUT`/`PATCH`/`DELETE` and non-search `POST`) for SOAR, EDR, PAM, VPN, CMDB, and GitLab (`connectors.example.json`).
+- **Proactive Threat Hunting (`hunting.py`) & Manual IR Planning (`response_plan.py`):** MITRE ATT&CK hunt packs (`HUNT-01`–`HUNT-06`) with benign pattern suppression and `MANUAL_ONLY` containment checklists (never auto-closes or mutates SIEM state).
+- **Verified Offline:** `151/151` automated unit tests and offline `--mock` scenarios (`tier3_triage.py`, `hunting.py`, `inc_console.py`).
+
+```bash
+python -B -m unittest discover -s ai-soc-v101 -v
+python -B ai-soc-v101/tier3_triage.py 15 --mock
+python -B ai-soc-v101/hunting.py --mock
+```
 
 ---
 
